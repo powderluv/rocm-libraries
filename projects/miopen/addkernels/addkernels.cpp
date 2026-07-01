@@ -237,6 +237,21 @@ void Process(const fs::path& sourcePath,
             // NOLINTNEXTLINE (concurrency-mt-unsafe)
             std::exit(1);
         }
+        // A non-InlineException (e.g. std::filesystem_error from a path operation) would
+        // otherwise escape uncaught and terminate addkernels with no diagnostic. Report the
+        // offending source file so the failure is actionable instead of a bare abort.
+        catch(const std::exception& ex)
+        {
+            std::cerr << "addkernels: std::exception while processing <" << sourcePath
+                      << ">: " << ex.what() << std::endl;
+            std::exit(1);
+        }
+        catch(...)
+        {
+            std::cerr << "addkernels: unknown exception while processing <" << sourcePath
+                      << ">" << std::endl;
+            std::exit(1);
+        }
         source = &inlinerTemp;
     }
 

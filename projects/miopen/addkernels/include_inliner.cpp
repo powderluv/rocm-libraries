@@ -115,7 +115,14 @@ void IncludeInliner::ProcessCore(std::istream& input,
             const std::string include_file_path =
                 line.substr(first_quote_pos + 1, second_quote_pos - first_quote_pos - 1);
 
-            const auto abs_include_file_path{miopen::weakly_canonical(root / include_file_path)};
+            // NOTE: use a purely-lexical normalization rather than miopen::weakly_canonical.
+            // fs::weakly_canonical performs volume/symlink resolution that throws
+            // std::filesystem_error (ERROR_UNRECOGNIZED_VOLUME) on Windows when the source
+            // tree lives on a non-NTFS share (e.g. a virtiofs mount). That exception is not an
+            // InlineException, so it escaped the handler below and aborted addkernels. The
+            // inliner only needs the joined path to exists()-check and open it, for which
+            // lexically_normal() (no filesystem access) is sufficient and portable.
+            const auto abs_include_file_path{(root / include_file_path).lexically_normal()};
 
             if(!fs::exists(abs_include_file_path))
             {
