@@ -118,6 +118,15 @@ constexpr std::string_view library_prefix{""};
 constexpr std::string_view dynamic_library_postfix{".dll"};
 constexpr std::string_view static_library_postfix{".lib"};
 constexpr std::string_view object_file_postfix{".obj"};
+#elif defined(__APPLE__)
+constexpr std::string_view executable_postfix{""};
+constexpr std::string_view library_prefix{"lib"};
+// Mach-O dynamic libraries are .dylib, not the ELF .so — otherwise the runtime
+// library loaders (e.g. the CK grouped-conv loader) dlopen a nonexistent
+// libFoo_gfxNNNN.so and fall back / fail.
+constexpr std::string_view dynamic_library_postfix{".dylib"};
+constexpr std::string_view static_library_postfix{".a"};
+constexpr std::string_view object_file_postfix{".o"};
 #else
 constexpr std::string_view executable_postfix{""};
 constexpr std::string_view library_prefix{"lib"};
